@@ -47,7 +47,7 @@ function recientes() {
 }
 let hoja = 0;
 const flecha = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d === 'izq' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
-const cabeza = activa => `<header class="barraSup"><h1>${h(K.nombre)}</h1><nav><a href="#/" class="${activa === 'inicio' ? 'on' : ''}">Estudio</a><a href="#/banco" class="${activa === 'banco' ? 'on' : ''}">Banco de videos</a></nav><span class="esp"></span>${botonTema()}<button class="bt" data-aviso>Probar notificación</button><button class="bt si" data-nuevo>Nuevo video</button></header>`;
+const cabeza = activa => `<header class="barraSup"><h1>${h(K.nombre)}</h1><nav><a href="#/" class="${activa === 'inicio' ? 'on' : ''}">Estudio</a><a href="#/banco" class="${activa === 'banco' ? 'on' : ''}">Banco de videos</a></nav><span class="esp"></span>${botonTema()}<button class="bt si" data-nuevo>Nuevo video</button></header>`;
 const medio = f => `/entrega/${encodeURIComponent(f)}`;
 const tarjeta = (l, i) => `<figure><button class="cartel" data-listo="${i}" aria-label="Ver ${h(l.nombre)}">${l.portada ? `<img src="${medio(l.portada)}" alt="" loading="lazy">` : `<video src="${medio(l.video)}#t=1" preload="metadata" muted playsinline tabindex="-1"></video>`}</button><figcaption>${h(l.titulo || l.nombre)}</figcaption></figure>`;
 const acciones = (l, i) => `<div class="acciones">${l.id ? `<button class="bt" data-ir="${l.id}">Abrir en el editor</button>` : ''}<button class="bt peligro" data-borra="${i}">Borrar</button></div>`;
@@ -208,7 +208,6 @@ const nuevo = () => abreDlg(`<form data-form="nuevo"><h2>Nuevo video</h2><div><l
 // ---------- clics ----------
 document.addEventListener('click', async e => {
   const b = e.target.closest('button,[data-ver],[data-ir]'); if (!b) return; const d = b.dataset, v = E.videos.find(x => x.id === ruta());
-  if ('aviso' in d) { try { await pide('POST', '/api/aviso'); nota('Enviada. Si no aparece en pantalla, un modo de Concentración la está silenciando.'); } catch (x) { nota(x.message); } return; }
   if (d.caption) { const t = fetch(medio(K.banco[+d.caption].caption)).then(r => r.text()); // Safari y la app solo copian si se pide en el mismo clic
     try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': t.then(x => new Blob([x], { type: 'text/plain' })) })]); nota('Copiado'); } catch { abreDlg(`<div class="in"><pre class="voz">${h(await t)}</pre></div>`); } return; }
   if (d.hoja) { hoja += +d.hoja; return pinta(true); }

@@ -5,9 +5,10 @@ Sigue la sección «1. Datos y guion» de `{{skill}}/SKILL.md` y la sección «G
 Escribe dos archivos en `{{carpeta}}`:
 
 1. `guion.json`
-{"gancho": "…", "segundos": 60, "bloques": [{"nombre": "Gancho", "voz": "…", "ve": "qué se ve, en el mismo orden que la voz", "de": "video real | pantalla real | foto | animación"}], "dudas": ["…"]}
+{"gancho": "…", "presentacion": "una frase: cómo se cuenta este video", "segundos": 60, "bloques": [{"nombre": "Gancho", "voz": "…", "ve": "qué se ve, en el mismo orden que la voz", "de": "video real | pantalla real | foto | animación"}], "dudas": ["…"]}
 - Cifras y fechas en letras dentro de `voz`. Sin teléfonos ni enlaces en la voz. Sin etiquetas <break>: las pone el programa.
 - Calcula 2,5 palabras por segundo.
+- `presentacion`: distinta de las que ya usamos (abajo). Que se note en lo que se ve, no solo en el texto.
 - `dudas`: lo que Andrés deba saber antes de aprobar.
 
 2. `material.json`, todo lo que hay que tener antes de montar:

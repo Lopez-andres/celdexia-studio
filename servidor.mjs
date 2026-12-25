@@ -170,13 +170,13 @@ const ACC = {
       const falta = L.find(([o]) => !o || !hay(enC(v, o))); if (falta) mal(`No se puede entregar: falta ${falta[1]}.`);
       const D = enC(v, `versiones/entrega-${Date.now()}`); fs.mkdirSync(D, { recursive: true });
       L.forEach(([o], i) => { const d = join(R.entregas, v.entregados[i]); if (hay(d)) fs.copyFileSync(d, join(D, v.entregados[i])); fs.copyFileSync(enC(v, o), d); });
-      return anotaBanco(v.entregados[0].slice(8, -4), { gancho: ganchoDe(v) });
+      return anotaBanco(v.entregados[0].slice(8, -4), { gancho: ganchoDe(v), presentacion: presentacionDe(v) });
     }
     const falta = L.find(([o]) => !o || !hay(enC(v, o))); if (falta) mal(`No se puede entregar: falta ${falta[1]}.`);
     let n = 1; while (L.some(([o, tipo]) => hay(destino(o, tipo, n)))) n++; // mismo número para los tres, y nunca pisa nada
     for (const [o, tipo] of L) { fs.copyFileSync(enC(v, o), destino(o, tipo, n)); F.push(basename(destino(o, tipo, n))); }
     v.entregados = F;
-    anotaBanco(F[0].slice(8, -4), { titulo: v.titulo, servicio: v.servicio, gancho: ganchoDe(v), idea: v.pedido.ideas || v.titulo, accion: v.pedido.accion, tomas: tomasDe(proyecto(v)) });
+    anotaBanco(F[0].slice(8, -4), { titulo: v.titulo, servicio: v.servicio, gancho: ganchoDe(v), presentacion: presentacionDe(v), idea: v.pedido.ideas || v.titulo, accion: v.pedido.accion, tomas: tomasDe(proyecto(v)) });
   },
 };
 
@@ -187,7 +187,11 @@ const anotaBanco = (nombre, d) => fs.writeFileSync(BANCO, JSON.stringify({ ...le
 const ganchoDe = v => { try { return lee(enC(v, 'guion.json')).gancho || ''; } catch { return ''; } };
 const tomasDe = dir => { try { const s = fs.readFileSync(join(dir, 'clips/clips.json'), 'utf8'); return [...new Set([...s.matchAll(/"(?:id|de|origen|clip)"\s*:\s*"?([a-z0-9-]+)"?/gi)].map(m => m[1]))]; } catch { return []; } };
 const tomasUsadas = v => { try { return fs.readdirSync(R.videos_codigo).filter(d => d !== v.id).map(d => [d, tomasDe(join(R.videos_codigo, d))]).filter(([, t]) => t.length).map(([d, t]) => `- ${d}: ${t.join(', ')}`).join('\n') || '- ninguna'; } catch { return '- ninguna'; } };
-const ganchosUsados = () => Object.values(leeBanco()).map(x => x.gancho).filter(Boolean).map(g => '- ' + g).join('\n') || '- ninguno';
+const ganchosUsados = () => Object.values(leeBanco()).filter(x => x.gancho).map(x => `- ${x.gancho}${x.presentacion ? ` (presentación: ${x.presentacion})` : ''}`).join('\n') || '- ninguno';
+const presentacionDe = v => { try { return lee(enC(v, 'guion.json')).presentacion || ''; } catch { return ''; } };
+// lo que Andrés dijo de los últimos videos: la tabla que llena el paso «bitácora». Así cada experto empieza sabiendo más
+const lecciones = () => { try { const s = fs.readFileSync(join(R.notas, 'celdexia-flujo-video-v2.md'), 'utf8').split('## Bitácora de Andrés')[1].split('\n## ')[0]; const F = s.split('\n').filter(l => l.startsWith('|')); return [...F.slice(0, 2), ...F.slice(2).slice(-12)].join('\n'); } catch { return ''; } };
+const captionEjemplo = v => { try { return fs.readdirSync(R.entregas).filter(f => /^caption - .*\.txt$/.test(f) && !v.entregados?.includes(f)).map(f => join(R.entregas, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs).slice(0, 1).map(f => fs.readFileSync(f, 'utf8').trim().slice(0, 1500))[0] || 'no hay'; } catch { return 'no hay'; } };
 
 // ---------- pasos de Claude ----------
 const REDES = ['tiktok', 'facebook', 'instagram'];
@@ -205,11 +209,13 @@ function encargo(v, p) {
   const X = { pedido, id: v.id, carpeta: carpeta(v), proyecto: proyecto(v), skill: R.skill, notas: R.notas, vault: R.vault, web: s.web, color: s.color, foto: join(BASE, 'herramientas/foto.mjs'), hojas: v.hojas || '',
     fecha: new Date().toLocaleDateString('sv'), material: hay(enC(v, 'material.txt')) ? fs.readFileSync(enC(v, 'material.txt'), 'utf8') : 'nada',
     peticiones: pedidos(v).map(h => `- En «${paso(h.paso)?.titulo}»: ${h.texto}`).join('\n') || '- nada',
+    captionEjemplo: p.id === 'cpt' ? captionEjemplo(v) : '',
     revisiones: v.historia.filter(h => h.paso === 'fot' && h.quien === 'claude').map(h => h.texto).join('\n') || '- es la primera',
     cambios: v.cambios ? `\nEs una corrección. Cambios pedidos:\n${v.cambios}\n` : '' };
   let t = fs.readFileSync(join(BASE, 'pasos', p.id + '.md'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => X[k] ?? m);
   if (p.id === 'gan' || p.id === 'gui') t += `\n\nGanchos de videos ya hechos. No los repitas ni los parafrasees:\n${ganchosUsados()}\n\nSi existe ${join(R.notas, 'celdexia-rendimiento.md')}, léelo y aplica sus lecciones sobre qué funcionó en redes.`;
   if (p.id === 'gui' || p.id === 'est') t += `\n\nTomas de video ya usadas en otros videos. No las repitas salvo que no haya otra que sirva:\n${tomasUsadas(v)}`;
+  if (['gui', 'est', 'ani', 'aca'].includes(p.id) && !v.cambios && lecciones()) t += `\n\nLo que Andrés dijo de los videos anteriores. Repite lo que funciona, evita lo que falla:\n${lecciones()}`;
   if (!p.revisa) t += '\n\nCorre cada comando solo y tal como está escrito: ya estás en la carpeta correcta, así que sin `cd`, sin tuberías y sin unir varios. Para ver archivos usa Read, Glob y Grep. Si te niegan un comando es por la forma; los del paso sí están permitidos.';
   if (p.escribe_proyecto) t += '\n\nOtro experto, o Andrés al volver a una versión, pudo cambiar el proyecto desde tu último turno: relee lo que vayas a editar.';
   if (['cpt', 'por'].includes(p.id) && !v.cambios && hay(enC(v, p.deja[0]))) t += `\n\nYa existe ${enC(v, p.deja[0])}, hecho antes de que cambiara el video. Consérvalo y cambia solo lo que el video nuevo haya dejado sin sentido.`;
@@ -414,7 +420,6 @@ const srv = createServer(async (q, r) => {
     if (P[0] === 'api') {
       if (P[1] === 'inicio') return json(r, { nombre: conf.nombre, flujo, servicios: conf.servicios, voz: conf.voz, modelo: MODELO, esfuerzo: ESFUERZO, banco: banco(), vueltas: conf.vueltas_automaticas, listos: listos(), ...foto() });
       if (P[1] === 'vivo') { r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' }); r.write(`data: ${JSON.stringify(foto())}\n\n`); oyentes.add(r); const k = setInterval(() => r.write(': sigo\n\n'), 25000); q.on('close', () => { clearInterval(k); oyentes.delete(r); }); return; }
-      if (P[1] === 'aviso' && q.method === 'POST') { mac(conf.nombre, 'Así te voy a avisar cuando un video te necesite.'); return json(r, { ok: true }); }
       if (P[1] === 'banco' && q.method === 'POST') { // historial de redes de lo que ya está en la carpeta de contenido
         const { nombre, red, on, borrar } = await cuerpo(q); const l = listos().find(l => l.nombre === nombre); if (!l) mal('No existe');
         if (borrar) { const d = delBanco(l.video); if (d) HAZ.borrar(d); else aPapelera(join(dirname(DATOS), 'papelera', `${nombre.replace(/[^\p{L}\p{N}]+/gu, '-')}-${Date.now()}`), nombre, [l.video, l.portada, l.caption]); return json(r, { ok: true }); }
