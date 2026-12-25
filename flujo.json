@@ -180,7 +180,8 @@
      "quien": "pc",
      "titulo": "Render",
      "detalle": "Doble de tamaño, 60 fps",
-     "accion": "render"
+     "accion": "render",
+     "vuelve": "ani"
     }
    ]
   },
@@ -193,7 +194,8 @@
      "quien": "pc",
      "titulo": "Mezcla y medición",
      "detalle": "Volumen, color y sincronía",
-     "accion": "final"
+     "accion": "final",
+     "vuelve": "ani"
     },
     {
      "id": "gem",
@@ -211,7 +213,7 @@
      "vuelve": "ani",
      "salta": {
       "boton": "Publicar sin acabado",
-      "a": "bit"
+      "a": "cpt"
      }
     }
    ]
@@ -252,14 +254,16 @@
      "quien": "pc",
      "titulo": "Render final",
      "detalle": "Doble de tamaño, 60 fps",
-     "accion": "render"
+     "accion": "render",
+     "vuelve": "aca"
     },
     {
      "id": "med2",
      "quien": "pc",
      "titulo": "Mezcla final",
      "detalle": "Volumen, color y sincronía",
-     "accion": "final"
+     "accion": "final",
+     "vuelve": "aca"
     },
     {
      "id": "af",
@@ -277,17 +281,6 @@
    "id": "pub",
    "nombre": "Publicación",
    "pasos": [
-    {
-     "id": "bit",
-     "quien": "claude",
-     "agente": "editor",
-     "titulo": "Bitácora",
-     "detalle": "Lo aprendido queda fijo",
-     "gasto": "pocos",
-     "escribe_vault": true,
-     "modelo": "haiku",
-     "esfuerzo": "low"
-    },
     {
      "id": "cpt",
      "quien": "claude",
@@ -324,6 +317,17 @@
      "boton": "Aprobar y preparar la entrega",
      "vuelve": "cpt",
      "al_aprobar": "entregar"
+    },
+    {
+     "id": "bit",
+     "quien": "claude",
+     "agente": "editor",
+     "titulo": "Bitácora",
+     "detalle": "Lo aprendido queda fijo",
+     "gasto": "pocos",
+     "escribe_vault": true,
+     "modelo": "haiku",
+     "esfuerzo": "low"
     },
     {
      "id": "pub",

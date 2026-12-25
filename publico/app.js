@@ -64,8 +64,8 @@ const datos = async (v, f) => { try { return JSON.parse(await texto(v, f)); } ca
 const PIEZA = {
   async guion(v, activo) {
     const [G, g] = await Promise.all([datos(v, 'ganchos.json'), datos(v, 'guion.json')]); if (!Array.isArray(g?.bloques)) return G ? PIEZA.ganchos(v) : '';
-    const pal = g.bloques.map(b => b.voz).join(' ').split(/\s+/).length;
-    return `${g.dudas?.length ? `<div class="aviso"><b>Antes de aprobar</b>\n${g.dudas.map(h).join('\n')}</div>` : ''}
+    const dudas = [].concat(g.dudas || []).filter(Boolean), pal = g.bloques.map(b => b.voz).join(' ').split(/\s+/).length;
+    return `${dudas.length ? `<div class="aviso"><b>Antes de aprobar</b>\n${dudas.map(h).join('\n')}</div>` : ''}
     <section><table class="guion"><thead><tr><th>Parte</th><th>Lo que dice la voz</th><th>Lo que se ve</th><th>Sale de</th></tr></thead><tbody>${g.bloques.map(b => `<tr><td>${h(b.nombre)}</td><td class="vz">${h(b.voz)}</td><td>${h(b.ve)}</td><td class="de">${h(b.de)}</td></tr>`).join('')}</tbody></table>
     <p class="datos" style="margin-top:10px">${pal} palabras, cerca de ${Math.round(pal / 2.5)} segundos de voz.</p></section>${G ? await PIEZA.ganchos(v, activo, g.gancho) : ''}`; },
   async ganchos(v, activo, elegido) { const G = await datos(v, 'ganchos.json'); if (!Array.isArray(G)) return '';
@@ -102,7 +102,7 @@ const hueso = t => `<div class="hueso"><span>${t}</span></div>`; // quieto: falt
 async function centro(v) {
   const id = viendo || v.paso, act = !viendo && v.estado === 'te_toca';
   const cap = await texto(v, 'caption.txt'), por = arch(v, 'portada.png');
-  const lado = `<div class="minis"><section><h2>Caption</h2><div class="caja cap">${cap ? `<pre id="cp">${h(cap)}</pre><button class="bt" data-copia="#cp">Copiar caption</button>` : hueso('Falta el caption')}</div></section>
+  const lado = `<div class="minis"><section><h2>Caption</h2><div class="caja cap">${cap ? `<pre id="cp" tabindex="0" aria-label="Caption">${h(cap)}</pre><button class="bt" data-copia="#cp">Copiar caption</button>` : hueso('Falta el caption')}</div></section>
     <section><h2>Portada</h2><div class="caja por">${por ? `<button data-img="${por}" aria-label="Ampliar la portada"><img src="${por}" alt="Portada"></button>` : hueso('Falta la portada')}</div></section></div>`;
   let titulo = 'Video', cuerpo = '';
   if (['dat', 'gan', 'gui', 'ag'].includes(id)) { const x = await PIEZA.guion(v, act); if (x) { titulo = 'Guion'; cuerpo = x; } }
@@ -130,14 +130,14 @@ const globo = (txt, de, cls = '') => `<div class="globo ${cls}">${de ? `<small>$
 const letra = i => String.fromCharCode(65 + i);
 function chat(v) {
   const p = paso(v.paso), e = v.pasos[v.paso] || {}, act = !viendo && v.estado === 'te_toca', anda = ['trabajando', 'cola'].includes(v.estado);
-  const destino = p.vuelve && paso(p.vuelve), puedePedir = act && !!destino && v.espera !== 'material';
+  const destino = p.vuelve && paso(p.vuelve), puedePedir = !viendo && ['te_toca', 'fallo'].includes(v.estado) && !!destino && v.espera !== 'material';
   const quienHabla = p.quien === 'claude' ? agente(p) : destino?.quien === 'claude' ? agente(destino) : nombreDe(ultimo(v)[0]);
   let G = mensajes(v).map(m => m.yo ? globo(m.txt, '', 'yo') : globo(m.txt, nombreDe(m.p))).join(''), B = [], envia = puedePedir ? 'cambios' : '';
   const b = (t, attr, cls = '') => B.push(`<button class="bt ${cls}" ${attr}>${h(t)}</button>`);
   if (viendo) { G += globo('Estás viendo una etapa anterior.', '', 'nota'); b('Volver al paso actual', 'data-ver=""'); envia = ''; }
   else if (v.estado === 'terminado') { G += globo('Video terminado. Falta agregarlo al Banco de videos de Figma: pídemelo en Claude Code.', 'Claude'); b('Abrir la carpeta', 'data-carpeta="entregas"'); }
   else if (anda) { G += `<div class="globo escribe"><small>${h(luzDe(v)[1])}</small><p><span class="puntos"><i></i><i></i><i></i></span> <span id="vivo"></span> <span class="reloj" id="reloj"></span></p></div>${v.cambios ? globo('Estoy corrigiendo: ' + v.cambios, '', 'nota') : ''}`; b('Detener', 'data-haz="detener"'); }
-  else if (['fallo', 'pausado'].includes(v.estado)) { G += globo(v.estado === 'fallo' ? `«${p.titulo}» se detuvo. ${v.error || ''}` : `En pausa en «${p.titulo}».`, 'Claude', 'mal'); b(v.estado === 'fallo' ? 'Reintentar' : 'Seguir', 'data-haz="reintentar"', 'si'); b('Abrir la carpeta', 'data-carpeta="estudio"'); }
+  else if (['fallo', 'pausado'].includes(v.estado)) { G += globo(v.estado === 'fallo' ? `«${p.titulo}» se detuvo. ${v.error || ''}` : `En pausa en «${p.titulo}».`, 'Claude', 'mal'); b(v.estado === 'fallo' ? 'Reintentar' : 'Seguir', 'data-haz="reintentar"', 'si'); if (puedePedir) b('Pedir cambios', 'data-cambios'); if (v.paso === 'tie' && v.estado === 'fallo') b('Cambiar la voz', 'data-haz="otravoz"'); b('Abrir la carpeta', 'data-carpeta="estudio"'); }
   else if (v.espera === 'respuesta') { G += globo((v.preguntas || []).join('\n'), agente(p)); envia = 'responder'; }
   else if (v.espera === 'material') { G += globo('Sube en el centro lo que tengas. Si sigues sin eso, lo resuelvo con lo que hay, sin inventar pantallas.', 'Claude'); b(v.subidos?.length ? 'Seguir con lo que subí' : 'Seguir sin eso', 'data-haz="aprobar"', 'si'); }
   else if (v.espera === 'revision') { G += globo(`Ya se corrigió ${K.vueltas} veces y sigue así: ${v.error || ''}`, 'Claude', 'mal'); b('Seguir así', 'data-haz="aprobar"', 'si'); if (puedePedir) b('Pedir cambios', 'data-cambios'); }
@@ -145,7 +145,7 @@ function chat(v) {
     G += globo(DICE[v.paso] || p.detalle, 'Claude');
     if (p.tipo === 'publicar') b('Ya lo publiqué', 'data-publicado', 'si');
     else if (p.tipo === 'voz') b('Usar esta voz', `data-haz="aprobar" ${arch(v, 'voz.mp3') ? '' : 'disabled'}`, 'si');
-    else { b(p.boton || 'Aprobar', 'data-haz="aprobar"', 'si'); if (p.vuelve && v.paso !== 'ap') b('Pedir cambios', 'data-cambios'); if (p.alterna && v.borrador) b(p.alterna, 'data-borrador', 'ancho'); if (p.salta) b(p.salta.boton, 'data-salta', 'ancho'); }
+    else { b(p.boton || 'Aprobar', 'data-haz="aprobar"', 'si'); if (p.vuelve && v.paso !== 'ap') b('Pedir cambios', 'data-cambios'); if (v.paso === 'ae') b('Cambiar la voz', 'data-haz="otravoz"'); if (p.alterna && v.borrador) b(p.alterna, 'data-borrador', 'ancho'); if (p.salta) b(p.salta.boton, 'data-salta', 'ancho'); }
   }
   if (!viendo && puedeEditar(v)) { b('Editar video', 'data-editar="video"', 'ancho'); b('Editar caption', 'data-editar="caption"'); b('Editar portada', 'data-editar="portada"'); }
   let pie = `<div class="bts">${B.join('')}</div>`;
@@ -163,7 +163,7 @@ function chat(v) {
       <div class="bts"><button type="button" class="bt" data-nocambios>Cancelar</button><button class="bt si">Enviar cambios</button></div></form>`;
   }
   const escribir = pieza || (puedePedir && borrador[v.id] !== undefined) ? '' : `<form class="escribir" data-form="${envia || 'nada'}"><textarea name="texto" id="msj" rows="1" aria-label="Mensaje" placeholder="${envia === 'responder' ? 'Escribe tu respuesta' : envia ? 'Escribe qué quieres cambiar' : 'Podrás escribir cuando haya algo para revisar'}" ${envia ? '' : 'disabled'} required>${h(escrito[v.id] || '')}</textarea><button class="bt si ico" aria-label="Enviar" ${envia ? '' : 'disabled'}>${flecha('der')}</button></form>`;
-  return `<div class="chat-cab"><button class="bt ico" data-plegar aria-label="${plegado ? 'Mostrar el chat' : 'Ocultar el chat'}">${flecha(plegado ? 'izq' : 'der')}</button><b>Claude</b><span class="quien">${h(quienHabla)}</span></div><div class="msjs">${G}</div><div class="pie">${pie}${escribir}</div>`;
+  return `<div class="chat-cab"><button class="bt ico" data-plegar aria-label="${plegado ? 'Mostrar el chat' : 'Ocultar el chat'}">${flecha(plegado ? 'izq' : 'der')}</button><b>Claude</b><span class="quien">${h(quienHabla)}</span></div><div class="msjs" tabindex="0" role="log" aria-label="Conversación">${G}</div><div class="pie">${pie}${escribir}</div>`;
 }
 const ultimo = v => pasos().filter(p => p.quien === 'claude' && v.pasos[p.id]?.estado === 'listo' && v.pasos[p.id].resumen).slice(-1).map(p => p.id);
 const etapas = v => { const actual = paso(viendo || v.paso)?.fase.id;

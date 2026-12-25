@@ -22,6 +22,11 @@ Los cambios en `pasos/` y `agentes/` valen desde el siguiente paso. Los de `conf
 - Una sola conversación de Claude por video. El revisor usa otra, para mirar sin saber cómo se hizo.
 - Antes de cada corrección se guarda copia en `videos/<id>/versiones/`.
 
+## En otro Mac o después de clonar
+1. `app/avisos.sh` arma la app que muestra los avisos y su sonido. Sin ella no llega ninguno; la primera vez, acepta el permiso de notificaciones.
+2. `app/construir.sh` arma la ventana en Aplicaciones.
+3. Revisa las carpetas de `config.json`. Hacen falta Claude Code con sesión iniciada, Node, Python 3, ffmpeg y la carpeta `celdexia-video`.
+
 ## Seguridad
 - Solo responde a este computador (127.0.0.1) y rechaza pedidos de otras páginas.
 - Claude solo puede escribir en la carpeta del video y correr los comandos de cada paso; lo demás se niega. Los permisos están en la función `permisos` de `servidor.mjs`.

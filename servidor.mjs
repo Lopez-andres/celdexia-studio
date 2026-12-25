@@ -45,8 +45,13 @@ for (const d of fs.readdirSync(DATOS)) {
 const APP = join(BASE, 'Avisos Celdexia.app'), BUZON = join(BASE, '.aviso.txt');
 function mac(titulo, texto) { // una app propia, para que aparezca con su nombre en Ajustes > Notificaciones
   if (process.env.STUDIO_SILENCIO) return console.log('AVISO:', titulo, '|', texto);
-  fs.writeFileSync(BUZON, `${titulo.replace(/\n/g, ' ')}\n${texto.replace(/\n/g, ' ')}`);
-  spawn('open', ['-n', '-g', APP], { stdio: 'ignore' }).on('error', e => console.error(e.message));
+  porAvisar.push(`${titulo.replace(/\n/g, ' ')}\n${texto.replace(/\n/g, ' ')}`); if (!avisando) avisaMac();
+}
+const porAvisar = []; let avisando = false;
+function avisaMac() { // de uno en uno: todos usan el mismo archivo, y así tampoco se juntan los sonidos
+  const t = porAvisar.shift(); if (!(avisando = t !== undefined)) return;
+  fs.writeFileSync(BUZON, t); setTimeout(avisaMac, 2500);
+  spawn('open', ['-n', '-g', APP], { stdio: 'ignore' }).on('error', e => console.error(e.message)).on('close', c => { if (c) console.error('No pude mostrar el aviso. Corre app/avisos.sh para armar «Avisos Celdexia.app».'); });
 }
 const marca = v => ({ clave: `${v.paso}|${v.estado}|${v.espera}`, fase: v.estado === 'terminado' ? null : paso(v.paso)?.fase });
 const vistos = new Map([...V].map(([id, v]) => [id, marca(v)]));
@@ -150,15 +155,16 @@ const ACC = {
     v.hojas = F.join('\n');
   },
   async cuadros(v) {
-    const t = (lee(enC(v, 'cuadros.json')).tiempos || []).map(Number).filter(x => x >= 0).slice(0, 3); if (!t.length) throw Error('cuadros.json no trae los segundos');
+    const t = [...new Set([].concat(lee(enC(v, 'cuadros.json')).tiempos ?? []).map(Number).filter(x => x >= 0))].slice(0, 3); if (t.length < 3) throw Error('cuadros.json debe traer tres segundos distintos en «tiempos»');
     const D = enC(v, 'cuadros'); fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D);
     const r = await corre(v, 'node', ['core/render/still.mjs', proyecto(v), ...t.map(String), '--size', '1080x1920', '--out', D], { cwd: R.render });
     if (r.c) throw Error(r.err.slice(-1500) || 'No pude sacar los cuadros');
+    [1, 2, 3].forEach(i => fs.rmSync(enC(v, `cuadro-${i}.jpg`), { force: true })); // que no quede uno de la vuelta anterior
     t.forEach((x, i) => fs.renameSync(join(D, `t_${x}.jpg`), enC(v, `cuadro-${i + 1}.jpg`))); fs.rmdirSync(D);
   },
   async textoVoz(v) {
     const g = lee(enC(v, 'guion.json')); if (!Array.isArray(g.bloques) || !g.bloques.length) throw Error('El guion quedó sin bloques');
-    lee(enC(v, 'material.json'));
+    const M = lee(enC(v, 'material.json')); if (!Array.isArray(M) || M.some(m => !m || typeof m !== 'object')) throw Error('material.json debe ser una lista de objetos: [{…}, {…}]');
     fs.writeFileSync(enC(v, 'voz.txt'), g.bloques.map(b => b.voz.trim()).join(' <break time="0.3s" />\n'));
     fs.writeFileSync(enC(v, 'guion.txt'), g.bloques.map(b => b.voz.trim()).join('\n'));
   },
@@ -191,7 +197,9 @@ const ganchosUsados = () => Object.values(leeBanco()).filter(x => x.gancho).map(
 const presentacionDe = v => { try { return lee(enC(v, 'guion.json')).presentacion || ''; } catch { return ''; } };
 // lo que Andrés dijo de los últimos videos: la tabla que llena el paso «bitácora». Así cada experto empieza sabiendo más
 const lecciones = () => { try { const s = fs.readFileSync(join(R.notas, 'celdexia-flujo-video-v2.md'), 'utf8').split('## Bitácora de Andrés')[1].split('\n## ')[0]; const F = s.split('\n').filter(l => l.startsWith('|')); return [...F.slice(0, 2), ...F.slice(2).slice(-12)].join('\n'); } catch { return ''; } };
-const captionEjemplo = v => { try { return fs.readdirSync(R.entregas).filter(f => /^caption - .*\.txt$/.test(f) && !v.entregados?.includes(f)).map(f => join(R.entregas, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs).slice(0, 1).map(f => fs.readFileSync(f, 'utf8').trim().slice(0, 1500))[0] || 'no hay'; } catch { return 'no hay'; } };
+const captionEjemplo = v => { // el último del mismo servicio que traiga viñetas: un saludo de fecha especial no sirve de modelo
+  try { const B = leeBanco(); return fs.readdirSync(R.entregas).filter(f => /^caption - .*\.txt$/.test(f) && !v.entregados?.includes(f) && B[f.slice(10, -4)]?.servicio === v.servicio).map(f => join(R.entregas, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs).map(f => fs.readFileSync(f, 'utf8').trim().slice(0, 1500)).find(t => t.includes('✅')) || 'no hay'; } catch { return 'no hay'; }
+};
 
 // ---------- pasos de Claude ----------
 const REDES = ['tiktok', 'facebook', 'instagram'];
@@ -215,7 +223,7 @@ function encargo(v, p) {
   let t = fs.readFileSync(join(BASE, 'pasos', p.id + '.md'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => X[k] ?? m);
   if (p.id === 'gan' || p.id === 'gui') t += `\n\nGanchos de videos ya hechos. No los repitas ni los parafrasees:\n${ganchosUsados()}\n\nSi existe ${join(R.notas, 'celdexia-rendimiento.md')}, léelo y aplica sus lecciones sobre qué funcionó en redes.`;
   if (p.id === 'gui' || p.id === 'est') t += `\n\nTomas de video ya usadas en otros videos. No las repitas salvo que no haya otra que sirva:\n${tomasUsadas(v)}`;
-  if (['gui', 'est', 'ani', 'aca'].includes(p.id) && !v.cambios && lecciones()) t += `\n\nLo que Andrés dijo de los videos anteriores. Repite lo que funciona, evita lo que falla:\n${lecciones()}`;
+  if (['gui', 'est', 'ani', 'aca', 'cpt', 'por'].includes(p.id) && !v.cambios && lecciones()) t += `\n\nLo que Andrés dijo de los videos anteriores. Repite lo que funciona, evita lo que falla:\n${lecciones()}`;
   if (!p.revisa) t += '\n\nCorre cada comando solo y tal como está escrito: ya estás en la carpeta correcta, así que sin `cd`, sin tuberías y sin unir varios. Para ver archivos usa Read, Glob y Grep. Si te niegan un comando es por la forma; los del paso sí están permitidos.';
   if (p.escribe_proyecto) t += '\n\nOtro experto, o Andrés al volver a una versión, pudo cambiar el proyecto desde tu último turno: relee lo que vayas a editar.';
   if (['cpt', 'por'].includes(p.id) && !v.cambios && hay(enC(v, p.deja[0]))) t += `\n\nYa existe ${enC(v, p.deja[0])}, hecho antes de que cambiara el video. Consérvalo y cambia solo lo que el video nuevo haya dejado sin sentido.`;
@@ -277,8 +285,8 @@ function llega(v, id) { // deja el video en un paso y, si no es tuyo, lo pone a 
   v.estado = 'cola'; e.estado = 'cola'; guarda(v); turno(p.quien, () => trabaja(v, p)).catch(x => console.error(x));
 }
 function siguiente(v) { const n = PASOS[pos(v.paso) + 1]; if (n) return llega(v, n.id); v.estado = 'terminado'; v.terminado = Date.now(); guarda(v); }
-function vuelve(v, a, texto, quien) { // regresa a un paso con una lista de cambios
-  anota(v, quien, texto); v.cambios = texto; v.respuesta = null;
+function vuelve(v, a, texto, quien, extra = '') { // regresa a un paso con una lista de cambios
+  anota(v, quien, texto); v.cambios = texto + extra; v.respuesta = null;
   for (let i = pos(a); i <= pos(v.paso); i++) if (v.pasos[PASOS[i].id]) v.pasos[PASOS[i].id].estado = 'pendiente';
   llega(v, a);
 }
@@ -294,7 +302,9 @@ async function trabaja(v, p) {
       e.resumen = o.resumen; e.sugerencias = (o.sugerencias || []).slice(0, 3); anota(v, 'dijo', o.resumen); if (o.negados.length) anota(v, 'estudio', 'Permisos negados: ' + o.negados.join('; '));
       if (o.preguntas?.length) { delete vivo[v.id]; v.estado = e.estado = 'te_toca'; v.espera = 'respuesta'; v.preguntas = o.preguntas; v.respuesta = null; anota(v, 'claude', 'Pregunta: ' + o.preguntas.join(' ')); return guarda(v); }
       for (const f of p.deja || []) if (!hay(enC(v, f))) throw Error(`El paso terminó, pero falta ${f}. Reinténtalo.`);
-      if (p.despues) await ACC[p.despues](v);
+      if (p.despues) try { await ACC[p.despues](v); } catch (x) { // al reintentar, el agente sabe qué quedó mal
+        const m = `\nEl programa no pudo usar lo que dejaste: ${x.message}`; if (!x.detenido && !v.cambios?.includes(m)) v.cambios = (v.cambios || 'Corrige solo esto.') + m; throw x;
+      }
       if (p.revisa && !o.aprobado && o.cambios?.length) throw Object.assign(Error(lista(o.cambios)), { corregir: true });
     } else e.resumen = await ACC[p.accion](v);
     delete vivo[v.id]; if (v.paso !== p.id || v.estado !== 'trabajando') return;
@@ -342,8 +352,14 @@ const HAZ = {
     Object.assign(v.pasos[v.paso], { estado: 'listo', fin: Date.now() }); siguiente(v);
   },
   cambios(v, { texto }) {
-    const p = paso(v.paso); if (v.estado !== 'te_toca' || !p.vuelve) mal('En este paso no se piden cambios');
-    if (!texto?.trim()) mal('Escribe qué hay que cambiar'); v.auto = {}; v.solo = null; vuelve(v, p.vuelve, texto.trim(), 'tu');
+    const p = paso(v.paso); if (!['te_toca', 'fallo'].includes(v.estado) || !p.vuelve) mal('En este paso no se piden cambios');
+    if (!texto?.trim()) mal('Escribe qué hay que cambiar'); v.auto = {}; v.solo = null;
+    vuelve(v, p.vuelve, texto.trim(), 'tu', v.estado === 'fallo' && v.error ? `\n\nEl paso «${p.titulo}» se detuvo con esto:\n${v.error.slice(-1500)}` : '');
+  },
+  otravoz(v) { // el MP3 estaba dañado o era de otro video: vuelve a pedirlo
+    if (!(v.paso === 'tie' && v.estado === 'fallo') && !(v.paso === 'ae' && v.estado === 'te_toca' && !v.espera)) mal('Ahora no se puede cambiar la voz');
+    vuelve(v, 'voz', 'Cambiar la voz', 'tu'); if (!hay(enC(v, 'cuadros.json'))) v.cambios = null; else v.cambios = 'Andrés cambió la voz. Revisa que los cuadros y sus tiempos sigan cuadrando con ella y corrige solo lo que se haya corrido.';
+    fs.rmSync(enC(v, 'voz-anterior.mp3'), { force: true }); if (hay(enC(v, 'voz.mp3'))) fs.renameSync(enC(v, 'voz.mp3'), enC(v, 'voz-anterior.mp3')); guarda(v);
   },
   borrar(v) { // nada se destruye: todo va a la papelera del estudio
     if (['trabajando', 'cola'].includes(v.estado) || v.entregando) mal('Está trabajando: deténlo antes de borrarlo');
@@ -360,7 +376,7 @@ const HAZ = {
     if (que === 'video') { v.solo = null; delete v.borrador; return vuelve(v, id, texto.trim(), 'tu'); } // sigue el flujo completo desde ahí
     anota(v, 'tu', texto.trim()); v.solo = id;
     v.cambios = `Solo cambia ${que === 'caption' ? 'el caption' : 'la portada'}: ${texto.trim()}`;
-    for (const x of [id, 'ap', 'pub']) if (v.pasos[x]) v.pasos[x].estado = 'pendiente';
+    for (const x of [id, 'ap', 'bit', 'pub']) if (v.pasos[x]) v.pasos[x].estado = 'pendiente';
     llega(v, id);
   },
   responder(v, { texto }) { if (v.espera !== 'respuesta') mal('No hay preguntas pendientes'); if (!texto?.trim()) mal('Escribe tu respuesta'); anota(v, 'tu', texto.trim()); v.respuesta = v.preguntas.map(q => 'Pregunta: ' + q).join('\n') + '\n\n' + texto.trim(); llega(v, v.paso); },

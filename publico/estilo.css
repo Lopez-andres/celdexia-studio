@@ -97,7 +97,8 @@ dialog.ancha{width:min(1000px,calc(100vw - 32px))}dialog video,dialog img.g{max-
 .serv label{margin:0;font-weight:550;font-size:15px;border:1.500px solid var(--linea);border-radius:10px;padding:11px 12px;cursor:pointer}
 .serv input{position:absolute;opacity:0}.serv label:has(:checked){background:var(--c);border-color:var(--c);color:#fff}.serv label:has(:focus-visible){outline:3px solid #7C8CF8;outline-offset:2px}
 #nota{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tinta);color:var(--fondo);border-radius:10px;padding:12px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}#nota.on{opacity:1}
-@media(max-width:1000px){.edificio{grid-template-columns:1fr}.sala{height:190px}.marcos{top:70px}.sala>svg{width:auto;right:0;left:auto;aspect-ratio:260/300}.marco{width:56px}}
+@media(min-width:641px) and (max-width:1100px){.edificio{grid-template-columns:repeat(3,1fr)}.sala{height:230px}}
+@media(max-width:640px){.edificio{grid-template-columns:1fr}.sala{height:190px}.marcos{top:70px}.sala>svg{width:auto;right:0;left:auto;aspect-ratio:260/300}.marco{width:56px}}
 @media(max-width:900px){.pant{grid-template-columns:minmax(0,1fr)}.pag.video{height:auto}.cuerpo{grid-template-columns:minmax(0,1fr)!important}.chat{border:0!important;height:70vh}.lienzo{grid-template-columns:minmax(0,1fr)!important}.vid9{width:min(100%,39vh)!important}.arriba{grid-template-columns:auto 1fr!important}.derecha{grid-column:1/-1}}
 @media(max-width:640px){.pag{padding:20px 16px 60px}.suelo{margin:0 -6px}.banco{grid-template-columns:1fr}.banco article{grid-template-columns:96px 1fr}.guion,.guion tbody,.guion tr,.guion td{display:block;width:auto!important}.guion th{display:none}.guion td{border:0;padding:4px 0}.guion tr{border-top:1px solid var(--linea);padding:12px 0;display:block}.serv{grid-template-columns:1fr 1fr}.mesa>h2{font-size:26px}.trabajo div{max-width:100%}.trabajo svg{opacity:.35}.cuadros{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -142,7 +143,10 @@ dialog.ancha{width:min(1000px,calc(100vw - 32px))}dialog video,dialog img.g{max-
 .opciones{display:grid;gap:6px;border:1px solid var(--linea);border-radius:14px;padding:12px}.opciones label{display:flex;align-items:center;gap:10px;margin:0;padding:8px;border-radius:10px;font-weight:500;font-size:14px;cursor:pointer;position:relative}
 .opciones label:hover,.opciones label:has(:checked){background:var(--s1)}.opciones label i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--s2);font:700 12px Montserrat,sans-serif;font-style:normal}
 .opciones input{position:absolute;opacity:0}.opciones label:has(:checked) i{background:var(--tinta);color:var(--fondo)}.opciones label:has(:focus-visible){outline:3px solid #7C8CF8}.opciones .otra textarea{min-height:52px;font-size:14px}
-:root[data-tema=oscuro] .pag a{color:#6FD39A}:root[data-tema=oscuro] .sala svg,:root[data-tema=oscuro] .edificio svg{filter:brightness(.62)}
+:root[data-tema=oscuro] .pag a{color:#6FD39A}:root[data-tema=oscuro] .sala svg,:root[data-tema=oscuro] .edificio svg{filter:grayscale(1) brightness(.62)}
+:root[data-tema=oscuro] .pag .barraSup nav a.on{color:#8BE0B0}:root[data-tema=oscuro] .bt.peligro{color:#FF8A80}:root[data-tema=oscuro] .bt.si{background:#217346;border-color:#217346}:root[data-tema=oscuro] .bt.si:hover{background:#2A8553}
+.vid9:has(video:focus-visible){outline:3px solid #7C8CF8;outline-offset:2px}
+@media(max-width:1200px){.etapas button{font-size:12px;padding:6px 3px;overflow-wrap:anywhere}.etapas li:not(:first-child):before{width:8px}}
 .sala[data-ir]{cursor:pointer}
 /* cada sección separada por una línea, como el chat */
 .lienzo{gap:20px}
