@@ -1,0 +1,11 @@
+# datos de los videos y de este Mac: no se suben
+videos/
+papelera/
+versiones/
+banco.json
+estudio.log
+.aviso.txt
+.DS_Store
+node_modules/
+# se arman con app/construir.sh y app/avisos.sh
+*.app/

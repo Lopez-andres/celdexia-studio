@@ -1,0 +1,39 @@
+// El dibujo de cada sala: 260×300, el piso empieza en y=262. Sin personajes todavía.
+// a pared · b piso · c mueble · d mueble oscuro · e acento
+window.SALAS = {
+  idea: { pared: '#FFF1C9', hondo: '#6B4A00', piso: '#EBCF86', dib: `
+    <rect x="22" y="196" width="150" height="9" rx="2" fill="#8A5F14"/><rect x="32" y="205" width="8" height="57" fill="#A8772A"/><rect x="154" y="205" width="8" height="57" fill="#A8772A"/>
+    <rect x="118" y="205" width="36" height="34" fill="#C4943F"/><rect x="131" y="219" width="10" height="4" rx="2" fill="#8A5F14"/>
+    <path d="M70 158h58l5 34H65z" fill="#fff"/><path d="M76 164h46l3 20H73z" fill="#F0C75A"/><rect x="58" y="191" width="82" height="5" rx="2" fill="#5E4310"/>
+    <path d="M44 196v-32l18-20" fill="none" stroke="#5E4310" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 136l18 14-14 8z" fill="#D97706"/>
+    <rect x="190" y="152" width="58" height="110" fill="#A8772A"/><rect x="195" y="157" width="48" height="30" fill="#EBCF86"/><rect x="195" y="192" width="48" height="30" fill="#EBCF86"/><rect x="195" y="227" width="48" height="30" fill="#EBCF86"/>
+    <path d="M198 163h7v24h-7zM207 167h6v20h-6zM215 161h8v26h-8zM199 199h8v23h-8zM222 197h7v25h-7zM231 201h7v21h-7zM201 233h6v24h-6zM209 236h9v21h-9z" fill="#8A5F14"/><path d="M226 170l7-2 6 18-7 2zM209 201h6v21h-6zM221 231h7v26h-7z" fill="#D97706"/>
+    <path d="M82 228h34l3 6H79zM97 234h4v18h-4z" fill="#5E4310"/><path d="M80 262l18-12 20 12" fill="none" stroke="#5E4310" stroke-width="4" stroke-linecap="round"/>` },
+  voz: { pared: '#E3E8FF', hondo: '#2C2F7A', piso: '#B9C2F0', dib: `
+    <g fill="#CAD2FA"><path d="M158 74h28v28h-28zM190 74h28v28h-28zM222 74h28v28h-28zM158 106h28v28h-28zM190 106h28v28h-28zM222 106h28v28h-28z"/></g><g fill="#B4BFF4"><path d="M158 74l28 28h-28zM190 74h28l-28 28zM222 74l28 28h-28zM158 106h28l-28 28zM190 106l28 28h-28zM222 106h28l-28 28z"/></g>
+    <path d="M30 262l22-46 22 46M52 216v-54l64-22" fill="none" stroke="#3B3F93" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="162" r="5" fill="#3B3F93"/>
+    <g transform="rotate(12 122 156)"><rect x="110" y="136" width="24" height="42" rx="12" fill="#2C2F7A"/><path d="M110 150h24M110 157h24" stroke="#8E99E8" stroke-width="2.500"/><rect x="114" y="176" width="16" height="10" rx="2" fill="#6A73C9"/></g><circle cx="98" cy="164" r="13" fill="none" stroke="#6A73C9" stroke-width="3"/>
+    <rect x="96" y="222" width="46" height="8" rx="4" fill="#3B3F93"/><path d="M103 230l-6 32M135 230l6 32M100 248h38" stroke="#6A73C9" stroke-width="4" stroke-linecap="round"/>
+    <path d="M206 206l-24 56M206 206l24 56M206 206v56" stroke="#3B3F93" stroke-width="4" stroke-linecap="round"/><rect x="180" y="172" width="50" height="34" rx="5" fill="#2C2F7A"/><path d="M180 180l-15-7v31l15-7z" fill="#6A73C9"/><circle cx="196" cy="166" r="11" fill="#6A73C9"/><circle cx="218" cy="164" r="13" fill="#6A73C9"/><circle cx="196" cy="166" r="4" fill="#E3E8FF"/><circle cx="218" cy="164" r="5" fill="#E3E8FF"/><circle cx="221" cy="181" r="3" fill="#F59E0B"/>` },
+  prod: { pared: '#D9F1E1', hondo: '#0F4A2A', piso: '#A3D3B4', dib: `
+    <rect x="14" y="204" width="232" height="9" rx="2" fill="#1C5E39"/><path d="M28 213h10v49H28zM222 213h10v49h-10z" fill="#3C8A5D"/>
+    <rect x="66" y="122" width="128" height="72" rx="5" fill="#12402A"/><rect x="72" y="128" width="116" height="60" fill="#EAF8EF"/><path d="M122 194h16l4 10h-24z" fill="#12402A"/>
+    <rect x="77" y="133" width="24" height="42" rx="2" fill="#3C8A5D"/><path d="M85 148v12l10-6z" fill="#fff"/><path d="M107 137h74v7h-74zM107 149h44v7h-44z" fill="#BFE3CB"/><path d="M107 162h30v7h-30zM140 162h20v7h-20z" fill="#F59E0B"/><path d="M107 173h54v6h-54z" fill="#5BA97C"/><path d="M77 181h104v3H77z" fill="#BFE3CB"/><path d="M130 131v54" stroke="#B42318" stroke-width="2"/>
+    <rect x="24" y="158" width="28" height="46" rx="4" fill="#1C5E39"/><circle cx="38" cy="172" r="5" fill="#A3D3B4"/><circle cx="38" cy="189" r="9" fill="#A3D3B4"/><circle cx="38" cy="189" r="3.500" fill="#1C5E39"/><rect x="208" y="158" width="28" height="46" rx="4" fill="#1C5E39"/><circle cx="222" cy="172" r="5" fill="#A3D3B4"/><circle cx="222" cy="189" r="9" fill="#A3D3B4"/><circle cx="222" cy="189" r="3.500" fill="#1C5E39"/>
+    <rect x="92" y="199" width="62" height="5" rx="2" fill="#5BA97C"/><rect x="162" y="198" width="12" height="6" rx="3" fill="#5BA97C"/>
+    <path d="M106 214h48q6 0 6 6v18h-60v-18q0-6 6-6z" fill="#12402A"/><path d="M127 238h6v14h-6z" fill="#12402A"/><path d="M108 260l22-9 22 9" fill="none" stroke="#12402A" stroke-width="4" stroke-linecap="round"/>` },
+  control: { pared: '#D8EEF4', hondo: '#0B4654', piso: '#9CCBD7', dib: `
+    <g><rect x="140" y="80" width="106" height="82" rx="4" fill="#0E4F5E"/><rect x="146" y="86" width="45" height="32" fill="#EAF7FA"/><rect x="195" y="86" width="45" height="32" fill="#EAF7FA"/><rect x="146" y="122" width="45" height="34" fill="#EAF7FA"/><rect x="195" y="122" width="45" height="34" fill="#EAF7FA"/>
+    <path d="M150 112v-9h4v9zM157 112v-16h4v16zM164 112v-21h4v21zM171 112v-13h4v13zM178 112v-18h4v18z" fill="#1589A3"/><path d="M200 107q5-16 10 0t10 0 10 0 6-4" fill="none" stroke="#F59E0B" stroke-width="3"/><path d="M160 127h17v24h-17z" fill="#1589A3"/><path d="M166 134v10l7-5z" fill="#fff"/><path d="M206 140l8 8 15-17" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M20 206h222l-14-24H48z" fill="#1F7389"/><path d="M20 206h222v12H20z" fill="#0E4F5E"/><path d="M34 218h194l-8 44H42z" fill="#2F8DA5"/><path d="M42 262l3-17h172l3 17z" fill="#1F7389"/>
+    <path d="M66 189v12M82 189v12M98 189v12M114 189v12" stroke="#0B4654" stroke-width="3" stroke-linecap="round"/><path d="M61 192h10v4H61zM77 197h10v4H77zM93 190h10v4H93zM109 195h10v4h-10z" fill="#fff"/><circle cx="142" cy="195" r="6" fill="#F59E0B"/><circle cx="160" cy="195" r="6" fill="#9CCBD7"/><circle cx="178" cy="195" r="6" fill="#9CCBD7"/><circle cx="196" cy="195" r="6" fill="#9CCBD7"/>
+    <path d="M24 172q0-15 15-15t15 15" fill="none" stroke="#0B4654" stroke-width="4"/><rect x="19" y="169" width="11" height="17" rx="5" fill="#0B4654"/><rect x="48" y="169" width="11" height="17" rx="5" fill="#0B4654"/>` },
+  pub: { pared: '#F9E1E9', hondo: '#7A1F41', piso: '#E3AEC1', dib: `
+    <rect x="20" y="206" width="150" height="9" rx="2" fill="#7A1F41"/><path d="M30 215h8v47h-8zM152 215h8v47h-8z" fill="#B4577A"/>
+    <path d="M76 206l5-9h26l5 9z" fill="#7A1F41"/><rect x="72" y="126" width="44" height="76" rx="8" fill="#4E1229"/><rect x="76" y="132" width="36" height="62" rx="3" fill="#fff"/><rect x="76" y="132" width="36" height="42" fill="#E98BAA"/><path d="M89 145v15l12-7.500z" fill="#fff"/><path d="M81 180h20v3H81zM81 186h13v3H81z" fill="#E3AEC1"/>
+    <path d="M128 206v-20h26v20z" fill="#D9789A"/><path d="M128 186l13 10 13-10" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M34 206v-14h26v14z" fill="#fff"/><path d="M38 196h18M38 200h11" stroke="#D9789A" stroke-width="2"/>
+    <path d="M158 122l76-32-27 68-15-24z" fill="#fff"/><path d="M234 90l-42 44 15 24z" fill="#E98BAA"/><path d="M192 134l-3 20 9-12z" fill="#B4577A"/><path d="M146 150q-18 8-30-2M140 136q-10 3-18-1" fill="none" stroke="#D9789A" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+    <path d="M196 262l-6-36h40l-6 36z" fill="#B4577A"/><path d="M210 226q-4-30-24-36 0 26 24 36zM210 226q0-38 14-50 10 26-14 50zM211 226q8-22 28-24-6 22-28 24z" fill="#3C8A5D"/>` }
+};
+SALAS.acabado = SALAS.prod;
+window.sala = (id, ancho = 'xMidYMax slice') => { const s = SALAS[id]; return `<svg viewBox="0 0 260 300" preserveAspectRatio="${ancho}" aria-hidden="true"><rect x="-1400" y="262" width="3000" height="38" fill="${s.piso}"/>${s.dib}</svg>`; };

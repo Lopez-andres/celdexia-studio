@@ -1,0 +1,338 @@
+{
+ "version": "3.0",
+ "agentes": {
+  "guionista": {
+   "nombre": "Guionista"
+  },
+  "arte": {
+   "nombre": "Director de arte"
+  },
+  "animador": {
+   "nombre": "Animador"
+  },
+  "editor": {
+   "nombre": "Editor de cierre"
+  },
+  "acabado": {
+   "nombre": "Director de acabado"
+  }
+ },
+ "fases": [
+  {
+   "id": "idea",
+   "nombre": "Idea y guion",
+   "pasos": [
+    {
+     "id": "ped",
+     "quien": "tu",
+     "titulo": "Pides el video",
+     "detalle": "Un formulario corto"
+    },
+    {
+     "id": "dat",
+     "quien": "claude",
+     "agente": "guionista",
+     "titulo": "Datos verificados",
+     "detalle": "Solo te pregunta lo que falta",
+     "gasto": "pocos",
+     "deja": [
+      "datos.md"
+     ],
+     "modelo": "sonnet",
+     "esfuerzo": "low"
+    },
+    {
+     "id": "gan",
+     "quien": "claude",
+     "agente": "guionista",
+     "titulo": "Ganchos",
+     "detalle": "5 ideas con puntaje",
+     "gasto": "pocos",
+     "deja": [
+      "ganchos.json"
+     ],
+     "modelo": "opus",
+     "esfuerzo": "medium"
+    },
+    {
+     "id": "gui",
+     "quien": "claude",
+     "agente": "guionista",
+     "titulo": "Guion",
+     "detalle": "Voz, qué se ve y de dónde sale",
+     "gasto": "pocos",
+     "deja": [
+      "guion.json",
+      "material.json"
+     ],
+     "despues": "textoVoz",
+     "modelo": "opus",
+     "esfuerzo": "medium"
+    },
+    {
+     "id": "ag",
+     "quien": "tu",
+     "titulo": "Apruebas el guion",
+     "detalle": "Aprobar o pedir cambios",
+     "tipo": "aprobar",
+     "boton": "Aprobar guion",
+     "vuelve": "gui"
+    }
+   ]
+  },
+  {
+   "id": "voz",
+   "nombre": "Voz, material y estilo",
+   "pasos": [
+    {
+     "id": "voz",
+     "quien": "tu",
+     "titulo": "Grabas la voz",
+     "detalle": "Fernanda, en ElevenLabs",
+     "tipo": "voz"
+    },
+    {
+     "id": "tie",
+     "quien": "pc",
+     "titulo": "Plantilla y tiempos",
+     "detalle": "Proyecto listo, al ritmo de la voz",
+     "accion": "tiempos"
+    },
+    {
+     "id": "cap",
+     "quien": "pc",
+     "titulo": "Material real",
+     "detalle": "Videos, pantallas y fotos",
+     "accion": "material"
+    },
+    {
+     "id": "est",
+     "quien": "claude",
+     "agente": "arte",
+     "titulo": "3 cuadros de estilo",
+     "detalle": "Calidad final, sin animar",
+     "gasto": "medio",
+     "escribe_proyecto": true,
+     "deja": [
+      "cuadros.json"
+     ],
+     "despues": "cuadros",
+     "modelo": "sonnet",
+     "esfuerzo": "medium"
+    },
+    {
+     "id": "ae",
+     "quien": "tu",
+     "titulo": "Apruebas el estilo",
+     "detalle": "Antes de animar",
+     "tipo": "aprobar",
+     "boton": "Aprobar estilo",
+     "vuelve": "est"
+    }
+   ]
+  },
+  {
+   "id": "prod",
+   "nombre": "Producción",
+   "pasos": [
+    {
+     "id": "ani",
+     "quien": "claude",
+     "agente": "animador",
+     "titulo": "Animación",
+     "detalle": "Movimiento suave",
+     "gasto": "muchos",
+     "escribe_proyecto": true,
+     "modelo": "sonnet",
+     "esfuerzo": "medium"
+    },
+    {
+     "id": "bib",
+     "quien": "pc",
+     "titulo": "Sonidos",
+     "detalle": "Máximo 5, ya nivelados",
+     "accion": "sonidos",
+     "vuelve": "ani"
+    },
+    {
+     "id": "aut",
+     "quien": "pc",
+     "titulo": "Revisión automática",
+     "detalle": "Errores, textos y vacíos",
+     "accion": "revisar",
+     "vuelve": "ani"
+    },
+    {
+     "id": "fot",
+     "quien": "claude",
+     "agente": "editor",
+     "revisa": true,
+     "titulo": "Revisión de cuadros",
+     "detalle": "Que nada se encime",
+     "gasto": "medio",
+     "antes": "hojas",
+     "vuelve": "ani",
+     "modelo": "sonnet",
+     "esfuerzo": "low"
+    },
+    {
+     "id": "ren",
+     "quien": "pc",
+     "titulo": "Render",
+     "detalle": "Doble de tamaño, 60 fps",
+     "accion": "render"
+    }
+   ]
+  },
+  {
+   "id": "control",
+   "nombre": "Control",
+   "pasos": [
+    {
+     "id": "med",
+     "quien": "pc",
+     "titulo": "Mezcla y medición",
+     "detalle": "Volumen, color y sincronía",
+     "accion": "final"
+    },
+    {
+     "id": "gem",
+     "quien": "opcional",
+     "titulo": "Gemini ve el video",
+     "detalle": "Opcional, todavía sin conectar"
+    },
+    {
+     "id": "av",
+     "quien": "tu",
+     "titulo": "Revisas el borrador",
+     "detalle": "Una sola lista de cambios",
+     "tipo": "aprobar",
+     "boton": "Aprobar borrador",
+     "vuelve": "ani",
+     "salta": {
+      "boton": "Publicar sin acabado",
+      "a": "bit"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acabado",
+   "nombre": "Acabado",
+   "pasos": [
+    {
+     "id": "aca",
+     "quien": "claude",
+     "agente": "acabado",
+     "modelo": "opus",
+     "esfuerzo": "high",
+     "titulo": "Acabado",
+     "detalle": "Ritmo, transiciones, jerarquía y primeros 3 segundos",
+     "escribe_proyecto": true,
+     "antes": "guardaBorrador"
+    },
+    {
+     "id": "bib2",
+     "quien": "pc",
+     "titulo": "Sonidos del acabado",
+     "detalle": "Máximo 5, ya nivelados",
+     "accion": "sonidos",
+     "vuelve": "aca"
+    },
+    {
+     "id": "aut2",
+     "quien": "pc",
+     "titulo": "Revisión del acabado",
+     "detalle": "Errores, textos y vacíos",
+     "accion": "revisar",
+     "vuelve": "aca"
+    },
+    {
+     "id": "ren2",
+     "quien": "pc",
+     "titulo": "Render final",
+     "detalle": "Doble de tamaño, 60 fps",
+     "accion": "render"
+    },
+    {
+     "id": "med2",
+     "quien": "pc",
+     "titulo": "Mezcla final",
+     "detalle": "Volumen, color y sincronía",
+     "accion": "final"
+    },
+    {
+     "id": "af",
+     "quien": "tu",
+     "titulo": "Comparas y eliges",
+     "detalle": "Acabado o borrador",
+     "tipo": "aprobar",
+     "boton": "Aprobar acabado",
+     "vuelve": "aca",
+     "alterna": "Quedarme con el borrador"
+    }
+   ]
+  },
+  {
+   "id": "pub",
+   "nombre": "Publicación",
+   "pasos": [
+    {
+     "id": "bit",
+     "quien": "claude",
+     "agente": "editor",
+     "titulo": "Bitácora",
+     "detalle": "Lo aprendido queda fijo",
+     "gasto": "pocos",
+     "escribe_vault": true,
+     "modelo": "haiku",
+     "esfuerzo": "low"
+    },
+    {
+     "id": "cpt",
+     "quien": "claude",
+     "agente": "editor",
+     "titulo": "Caption",
+     "detalle": "Cuenta lo que la voz no dice",
+     "gasto": "pocos",
+     "deja": [
+      "caption.txt"
+     ],
+     "modelo": "sonnet",
+     "esfuerzo": "low"
+    },
+    {
+     "id": "por",
+     "quien": "claude",
+     "agente": "editor",
+     "titulo": "Portada",
+     "detalle": "Un título y una idea visual",
+     "gasto": "pocos",
+     "escribe_proyecto": true,
+     "deja": [
+      "portada.png"
+     ],
+     "modelo": "sonnet",
+     "esfuerzo": "medium"
+    },
+    {
+     "id": "ap",
+     "quien": "tu",
+     "titulo": "Apruebas caption y portada",
+     "detalle": "Los dos a la vez",
+     "tipo": "aprobar",
+     "boton": "Aprobar y preparar la entrega",
+     "vuelve": "cpt",
+     "al_aprobar": "entregar"
+    },
+    {
+     "id": "pub",
+     "quien": "tu",
+     "titulo": "Publicas",
+     "detalle": "TikTok y Facebook, en HD",
+     "tipo": "publicar"
+    }
+   ]
+  }
+ ]
+}

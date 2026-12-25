@@ -1,0 +1,25 @@
+{
+  "nombre": "Celdexia Studio",
+  "puerto": 4400,
+  "modelo": "sonnet",
+  "esfuerzo": "medium",
+  "rutas": {
+    "videos_codigo": "~/Documents/celdexia-video",
+    "render": "~/lemo-opuscar",
+    "skill": "~/.claude/skills/crear-video",
+    "vault": "~/Documents/Obsidian Vault",
+    "notas": "~/Documents/Obsidian Vault/wiki/proyectos/celdexia",
+    "entregas": "~/Desktop/trabajo/celdexia/contenido"
+  },
+  "voz": { "nombre": "Fernanda", "id": "jTXAEv4RIGK9R4kfx1by", "estabilidad": 45, "similitud": 75 },
+  "servicios": {
+    "pos": { "nombre": "Celdexia POS", "color": "#4F46E5", "web": "pos.celdexia.co" },
+    "contable": { "nombre": "Celdexia Contable", "color": "#147A55", "web": "contable.celdexia.co" },
+    "web": { "nombre": "Celdexia Web", "color": "#1E63E9", "web": "web.celdexia.co" },
+    "academy": { "nombre": "Celdexia Academy", "color": "#7C3FC4", "web": "www.celdexia.co" },
+    "fitcarta": { "nombre": "FitCarta", "color": "#067A63", "web": "ficarta.celdexia.co" },
+    "grupo": { "nombre": "Grupo Celdexia", "color": "#217346", "web": "celdexia.co" }
+  },
+  "vueltas_automaticas": 2,
+  "minutos_max_por_paso": 45
+}
